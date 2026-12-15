@@ -29,7 +29,7 @@ const roster: readonly ClientWork[] = [
   {
     kind: 'live',
     name: 'Specter CK & Partners',
-    line: 'The public home of a Bangkok litigation firm.',
+    line: 'A bilingual rebuild demo for a Bangkok law firm (Specter CK & Partners).',
     href: 'https://specterdemo.up.railway.app/?utm_source=centerinfinity',
     image: '/projects/specter-home.jpg',
     imageAlt: 'Specter CK & Partners homepage, a blue skyline over the Bangkok river',
@@ -63,7 +63,7 @@ function isShown(client: ClientWork) {
       return !client.hidden
     case 'reserved':
     case 'open':
-      return true
+      return false
     default: {
       const exhaustive: never = client
       throw new Error(`Unhandled client work: ${JSON.stringify(exhaustive)}`)

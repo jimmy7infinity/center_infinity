@@ -57,21 +57,26 @@ export type Project = {
 const catalog: Project[] = [
   {
     index: '01',
-    name: 'Center Infinity',
-    tagline: 'The studio, as a living scene',
+    name: 'Boost',
+    tagline: 'A persistent AI teammate, not a chat window',
     description:
-      'This site. A dark e-ink panel with the mark as a cel-shaded field of crescents on its cover. Real type, a page refresh instead of a scroll, and a flyer easter egg behind the crescent.',
-    audience: 'Anyone deciding whether we can build something they will remember.',
-    role: 'Solo: scene, product, copy',
+      'A runtime with rooms, memory, tools, and an approval gate. Boost can research, draft, remember, and hunt roles through a ranking backend. It cannot send mail or act outside the room without a human. Built as a teammate architecture, not a wrapper around one model.',
+    audience: 'Small teams who need another pair of hands that stays in the work.',
+    role: 'Solo: runtime, channels, skills',
     highlights: [
-      'WebGL printed as e-ink',
-      'Dual-canvas debris over type',
-      'This page is the proof',
+      'Web room as the home',
+      'Approvals before outbound',
+      'Job hunt as a skill, not a second app',
     ],
-    categories: ['Studio', '3D'],
-    stack: ['React', 'Three.js', 'R3F', 'TypeScript', 'Vite'],
-    status: 'shipping',
-    screen: 'planets',
+    categories: ['AI', 'Ops'],
+    stack: ['TypeScript', 'MongoDB', 'Gemini', 'Kimi', 'MCP'],
+    status: 'beta',
+    href: 'https://boost360.up.railway.app/?utm_source=centerinfinity',
+    image: '/projects/boost-landing.jpg',
+    imageWide: '/projects/boost-landing-wide.jpg',
+    media: [
+      { kind: 'image', src: '/projects/boost-poster.jpg', alt: 'A green signal crossing the dark' },
+    ],
   },
   {
     index: '02',
@@ -98,75 +103,24 @@ const catalog: Project[] = [
   },
   {
     index: '03',
-    name: 'Boost',
-    tagline: 'A persistent AI teammate, not a chat window',
+    name: 'Center Infinity',
+    tagline: 'The studio, as a living scene',
     description:
-      'A runtime with rooms, memory, tools, and an approval gate. Boost can research, draft, remember, and hunt roles through a ranking backend. It cannot send mail or act outside the room without a human. Built as a teammate architecture, not a wrapper around one model.',
-    audience: 'Small teams who need another pair of hands that stays in the work.',
-    role: 'Solo: runtime, channels, skills',
+      'This site. A dark e-ink panel with the mark as a cel-shaded field of crescents on its cover. Real type, a page refresh instead of a scroll, and a flyer easter egg behind the crescent.',
+    audience: 'Anyone deciding whether we can build something they will remember.',
+    role: 'Solo: scene, product, copy',
     highlights: [
-      'Web room as the home',
-      'Approvals before outbound',
-      'Job hunt as a skill, not a second app',
+      'WebGL printed as e-ink',
+      'Dual-canvas debris over type',
+      'This page is the proof',
     ],
-    categories: ['AI', 'Ops'],
-    stack: ['TypeScript', 'MongoDB', 'Gemini', 'Kimi', 'MCP'],
-    status: 'beta',
-    href: 'https://boost360.up.railway.app/?utm_source=centerinfinity',
-    image: '/projects/boost-landing.jpg',
-    imageWide: '/projects/boost-landing-wide.jpg',
-    media: [
-      { kind: 'image', src: '/projects/boost-poster.jpg', alt: 'A green signal crossing the dark' },
-    ],
+    categories: ['Studio', '3D'],
+    stack: ['React', 'Three.js', 'R3F', 'TypeScript', 'Vite'],
+    status: 'shipping',
+    screen: 'planets',
   },
   {
     index: '04',
-    name: 'Dynasty',
-    tagline: 'A persistent world with economic consequence',
-    description:
-      'A continuous-map game of gathering, building, and long-horizon networks. Play mutates the world; the economy is meant to emerge from desire, scarcity, and interdependence, not a token bolted onto a map. Browser world prototype plus an Unreal 5.8 demonstrator.',
-    audience: 'Players who want consequence, not a tile empire.',
-    role: 'Solo: design corpus, simulation kernel, world prototype',
-    highlights: [
-      'Continuous map, not a tile grid',
-      'Play as the protocol interface',
-      'Browser world + Unreal demonstrator',
-    ],
-    categories: ['Game', 'World'],
-    stack: ['TypeScript', 'Three.js', 'WebGPU', 'Unreal 5.8'],
-    status: 'beta',
-    image: '/projects/dynasty.jpg',
-    hidden: true,
-  },
-  {
-    index: '05',
-    name: 'Studio Eternity',
-    tagline: 'Local-first AI media, capability first',
-    description:
-      'An operator console for image, video, and audio on Apple Silicon. You pick a capability (upscale, generate, edit), not a model brand or a ComfyUI graph. The platform owns the queue, the catalog, and the job; SeedVR2 and ComfyUI stay behind the glass.',
-    audience: 'Operators who want 4K output without living in a node graph.',
-    role: 'Solo: platform, catalog, console',
-    highlights: [
-      'Capability-first, not ComfyUI-first',
-      'Queue, jobs, health, benchmarks',
-      'Swap backends without a UI rewrite',
-    ],
-    categories: ['AI', 'Media'],
-    stack: ['FastAPI', 'React', 'MongoDB', 'ComfyUI', 'SeedVR2'],
-    status: 'beta',
-    href: 'https://studioeternity.up.railway.app/?utm_source=centerinfinity',
-    image: '/projects/studio-eternity-home.jpg',
-    imageWide: '/projects/studio-eternity-home-wide.jpg',
-    media: [
-      {
-        kind: 'image',
-        src: '/projects/studio-eternity-poster.jpg',
-        alt: 'A road through the hills, held in a dark frame',
-      },
-    ],
-  },
-  {
-    index: '06',
     name: 'LookingLocal',
     tagline: 'Koh Phangan, at an easier pace',
     description:
@@ -194,9 +148,13 @@ const catalog: Project[] = [
   },
 ]
 
+function isVisibleProject(project: Project) {
+  return !project.hidden
+}
+
 /** On the display, in order. Hidden entries stay in the catalog. */
 export const projects: Project[] = catalog
-  .filter((project) => !project.hidden)
+  .filter(isVisibleProject)
   .map((project, order) => ({
     ...project,
     technical: technicalByName[project.name],

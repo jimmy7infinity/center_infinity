@@ -3,7 +3,7 @@
  * map one-to-one onto `projects`. Practice follows the studio. Clients sits
  * after the last project and before contact.
  */
-const WORK = ['work-1', 'work-2', 'work-3', 'work-4', 'work-5'] as const
+const WORK = ['work-1', 'work-2', 'work-3', 'work-4'] as const
 
 export const BEATS = ['hero', 'services', 'practice', ...WORK, 'clients', 'contact'] as const
 
