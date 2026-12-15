@@ -46,7 +46,6 @@ function pageTitle(beat: BeatId) {
     case 'work-2':
     case 'work-3':
     case 'work-4':
-    case 'work-5':
       return projectFor(beat).name
     case 'clients':
       return 'Clients'
@@ -73,7 +72,6 @@ function PageContent({ beat, active }: { beat: BeatId; active: boolean }) {
     case 'work-2':
     case 'work-3':
     case 'work-4':
-    case 'work-5':
       return <ProjectPage project={projectFor(beat)} active={active} />
     case 'clients':
       return <ClientSheet />

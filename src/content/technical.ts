@@ -103,7 +103,7 @@ const boost: TechnicalRead = {
   abstract: {
     what: 'A teammate runtime. The web room is a connector. Domain code takes no vendor SDK. Tools, memory, and models sit behind ports.',
     why: 'A chat window on one model can talk, and it cannot be trusted with a side effect. Boost exists so a team can hand work to a runtime that remembers, calls tools, and stops when an action would leave the room.',
-    how: 'A tool at riskLevel "external" calls ApprovalGate.request and stays pending until resolve(). Skills such as hireLoop stay tools in that room. Models sit behind one port: Gemini, then Kimi, then Groq.',
+    how: 'A tool at riskLevel "external" calls ApprovalGate.request and stays pending until resolve(). Domain skills stay tools in that room. Models sit behind one port: Gemini, then Kimi, then Groq.',
   },
   shape: {
     code: `apps/runtime → application → domain
@@ -128,46 +128,8 @@ gate.request({
   boundaries: {
     code: `resolve() only while status == "pending"
 official MCP endpoints, or an explicit allowlist
-hireloop.* is a tool in the room`,
+domain skills are tools in the room`,
     note: 'A side effect that leaves the room is a record with a status, not a direct call.',
-  },
-}
-
-const studioEternity: TechnicalRead = {
-  abstract: {
-    what: 'An operator console for local image, video, and audio. The operator names a capability. The platform resolves it to a backend, models, a provider, a pipeline, and a preset.',
-    why: 'A node graph makes the graph the product. Studio Eternity exists so the operator asks for upscale, generate, or edit, while the queue, the catalog, and the job stay with the platform.',
-    how: 'enqueue_job materializes that pipeline and freezes a binding_snapshot on the job. A worker claims it with a lease. ComfyUI and SeedVR2 implement backends. The job keeps the binding it was given.',
-  },
-  shape: {
-    code: `class CapabilityBinding(BaseModel):
-    capability_id: str
-    backend_id: str
-    provider_id: str
-    pipeline_id: str
-    preset_id: str
-
-class Job(BaseModel):
-    status: JobStatus
-    pipeline_snapshot: PipelineDocument
-    binding_snapshot: CatalogBindingSnapshot | None`,
-    note: 'The console asks for a capability. The job stores the binding it was given.',
-  },
-  decisions: {
-    code: `def enqueue_job(..., capability_id: str | None = None) -> Job:
-    resolved = materialize_catalog_job_pipeline(capability_id)
-    job = Job(status=JobStatus.QUEUED,
-              binding_snapshot=resolved.binding_snapshot)
-    queue.enqueue(job.id)`,
-    note: 'Resolution is Capability, then Backend, Model, Provider, Pipeline, Preset. The worker runs the snapshot taken at enqueue.',
-  },
-  boundaries: {
-    code: `class JobQueue(Protocol):
-    def claim(self, worker_id: str, lease_seconds: int) -> Job | None: ...
-    def heartbeat(self, job_id: str, worker_id: str) -> None: ...
-
-asset.project_id == job.project_id`,
-    note: 'The backend does not own the queue. A job keeps the binding it was enqueued with.',
   },
 }
 
@@ -215,6 +177,5 @@ export const technicalByName: { [name: string]: TechnicalRead | undefined } = {
   'Center Infinity': centerInfinity,
   Dispose: dispose,
   Boost: boost,
-  'Studio Eternity': studioEternity,
   LookingLocal: lookingLocal,
 }
