@@ -72,9 +72,75 @@ export function OrbitIcon({ className }: IconProps) {
 }
 
 export function ArrowIcon({ className }: IconProps) {
+  return <ArrowRightIcon className={className} />
+}
+
+export function ArrowRightIcon({ className }: IconProps) {
   return (
     <svg {...BASE} className={className}>
       <path d="M2.8 8h10.4M9.2 4.2 13.2 8l-4 3.8" />
+    </svg>
+  )
+}
+
+export function ArrowLeftIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M13.2 8H2.8M6.8 4.2 2.8 8l4 3.8" />
+    </svg>
+  )
+}
+
+export function ArrowDownIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M8 2.8v10.4M4.2 9.2 8 13.2l3.8-4" />
+    </svg>
+  )
+}
+
+export function ArrowUpIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M8 13.2V2.8M4.2 6.8 8 2.8l3.8 4" />
+    </svg>
+  )
+}
+
+/** Leaves the site. A box with an arrow out of the corner. */
+export function ExternalIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M6.2 3.2H3.4v9.4h9.4V9.8" />
+      <path d="M8.2 7.8 13 3M9.4 3H13v3.6" />
+    </svg>
+  )
+}
+
+/** A short page, for the CV. */
+export function FileIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M4.2 1.8h5.2L13 5.4v8.8H4.2V1.8Z" />
+      <path d="M9.2 1.8V5.6H13M6.2 8.4h4.4M6.2 11h3.2" />
+    </svg>
+  )
+}
+
+export function MailIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <rect x="1.8" y="3.4" width="12.4" height="9.2" />
+      <path d="M2.2 4 8 8.6 13.8 4" />
+    </svg>
+  )
+}
+
+/** Starts a demo. A triangle, not a brand mark. */
+export function PlayIcon({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M5.2 3.4v9.2L12.6 8 5.2 3.4Z" />
     </svg>
   )
 }

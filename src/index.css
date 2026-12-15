@@ -233,12 +233,20 @@
 .ink-pagenav__track {
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: safe center;
   gap: 0;
+  min-width: 0;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   list-style: none;
+  scrollbar-width: none;
+}
+
+.ink-pagenav__track::-webkit-scrollbar {
+  display: none;
 }
 
 .ink-pagenav__segment {
@@ -276,34 +284,22 @@
   outline-offset: 3px;
 }
 
-/* Phone: dots on their own row so each stays a 40px target without sideways scroll. */
-@media (max-width: 800px) {
-  html {
-    --ink-nav-h: calc(var(--ink-bezel) + env(safe-area-inset-bottom) + 8.25rem);
-    --ink-footer-h: 7.25rem;
-  }
+.ink-pagenav__turn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 
-  .ink-pagenav {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas:
-      'track track track'
-      'count spacer turn';
-    align-items: center;
-  }
-
-  .ink-pagenav__count {
-    grid-area: count;
-  }
-
+/* One row. Dots stay 40px; on a phone they give way to prev / counter / next
+   so the bar stays a single strip and the page cannot scroll sideways. */
+@media (max-width: 719px) {
   .ink-pagenav__track {
-    grid-area: track;
-    flex: none;
+    display: none;
   }
+}
 
-  .ink-pagenav__turn {
-    grid-area: turn;
-    justify-self: end;
+@media (min-width: 720px) {
+  .ink-pagenav__prev {
+    display: none;
   }
 }
 
@@ -334,11 +330,12 @@
   inset-inline: 0;
   bottom: var(--ink-nav-h);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
   height: var(--ink-footer-h);
+  overflow: hidden;
   padding-inline: var(--ink-gutter);
   border-top: 1px solid var(--color-rule);
   background: var(--color-void);
@@ -351,10 +348,43 @@
 
 .ink-footer__identity {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.25rem 0.75rem;
   min-width: 0;
+  overflow: hidden;
+}
+
+.ink-footer__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  html {
+    --ink-footer-h: 5.75rem;
+  }
+
+  .ink-footer {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+    overflow: visible;
+  }
+
+  .ink-footer__identity {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .ink-footer__name {
+    flex: 1 0 100%;
+    overflow: visible;
+    text-overflow: unset;
+  }
 }
 
 .ink-footer__links {
@@ -365,8 +395,8 @@
 }
 
 .ink-footer__icon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
 }
 
 .ink-footer__social {
@@ -489,8 +519,8 @@
 }
 
 .ink-cta__icon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   flex: none;
 }
 
@@ -517,6 +547,7 @@
 .ink-mail {
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: var(--ink-tap);
   font-family: var(--font-mono);
   font-size: var(--ink-body-size);
@@ -768,7 +799,29 @@
 
 @media (min-width: 1024px) {
   .color-screen--docked {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    bottom: auto;
+    height: auto;
+    max-height: calc(100dvh - var(--ink-status-h) - var(--ink-nav-h));
+    background: transparent;
+  }
+
+  .color-screen--docked .color-screen__content {
+    height: auto;
+    min-height: 0;
+  }
+
+  .color-screen--docked .color-screen__shot {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - var(--ink-status-h) - var(--ink-nav-h));
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  .color-screen--docked .color-screen__gallery {
+    display: none;
   }
 }
 

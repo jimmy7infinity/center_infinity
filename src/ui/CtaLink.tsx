@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { ArrowIcon } from './icons'
 
 type CtaLinkProps = {
   href: string
@@ -7,6 +6,9 @@ type CtaLinkProps = {
   /** Opens off-site. CV and in-page hashes stay in this tab. */
   external?: boolean
   variant?: 'solid' | 'quiet'
+  /** Already aria-hidden. Drawn at the ink-cta icon size. */
+  icon: ReactNode
+  iconPosition?: 'leading' | 'trailing'
 }
 
 /** One tap target for the cover, the project cards, and contact. */
@@ -15,6 +17,8 @@ export function CtaLink({
   children,
   external = false,
   variant = 'solid',
+  icon,
+  iconPosition = 'trailing',
 }: CtaLinkProps) {
   return (
     <a
@@ -23,8 +27,9 @@ export function CtaLink({
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
     >
+      {iconPosition === 'leading' ? icon : null}
       {children}
-      <ArrowIcon className="ink-cta__icon" />
+      {iconPosition === 'trailing' ? icon : null}
     </a>
   )
 }

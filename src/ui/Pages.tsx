@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import {
-  ArrowIcon,
+  ArrowDownIcon,
+  ArrowRightIcon,
+  FileIcon,
   GitHubIcon,
   InstagramIcon,
   LinkedInIcon,
+  MailIcon,
   SERVICE_ICONS,
   XIcon,
 } from './icons'
@@ -30,7 +33,9 @@ export function CoverPage() {
           Product engineer building TypeScript, React, Next.js and AI products.
           Open to roles.
         </p>
-        <CtaLink href="#boost">See the work</CtaLink>
+        <CtaLink href="#boost" icon={<ArrowDownIcon className="ink-cta__icon" />}>
+          See the work
+        </CtaLink>
       </div>
     </div>
   )
@@ -125,18 +130,30 @@ export function ContactPage() {
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <button type="button" className="ink-cta" onClick={() => setBriefOpen(true)}>
           Start a brief
-          <ArrowIcon className="ink-cta__icon" />
+          <ArrowRightIcon className="ink-cta__icon" />
         </button>
         <a href="mailto:hello@centerinfinity.com" className="ink-mail">
+          <MailIcon className="ink-cta__icon" />
           hello@centerinfinity.com
         </a>
       </div>
 
       <nav className="cover__actions" aria-label="CV and LinkedIn">
-        <CtaLink href="/cv.pdf" variant="quiet">
+        <CtaLink
+          href="/cv.pdf"
+          variant="quiet"
+          iconPosition="leading"
+          icon={<FileIcon className="ink-cta__icon" />}
+        >
           CV
         </CtaLink>
-        <CtaLink href={LINKEDIN_URL} external variant="quiet">
+        <CtaLink
+          href={LINKEDIN_URL}
+          external
+          variant="quiet"
+          iconPosition="leading"
+          icon={<LinkedInIcon className="ink-cta__icon" />}
+        >
           LinkedIn
         </CtaLink>
       </nav>
@@ -167,16 +184,18 @@ export function ContactFooter() {
   return (
     <footer className="ink-footer ink-label">
       <span className="ink-footer__identity">
-        <span>
+        <span className="ink-footer__name">
           <span className="hidden sm:inline">Center Infinity </span>
           <span className="text-regolith/60">by Jimmy Infinity</span>
         </span>
         <span className="ink-footer__links">
-          <CtaLink href="/cv.pdf" variant="quiet">
+          <CtaLink
+            href="/cv.pdf"
+            variant="quiet"
+            iconPosition="leading"
+            icon={<FileIcon className="ink-cta__icon" />}
+          >
             CV
-          </CtaLink>
-          <CtaLink href={LINKEDIN_URL} external variant="quiet">
-            LinkedIn
           </CtaLink>
         </span>
         <span className="flex items-center gap-1">
@@ -195,7 +214,6 @@ export function ContactFooter() {
           ))}
         </span>
       </span>
-      <span className="hidden sm:inline">Koh Phangan, Thailand</span>
     </footer>
   )
 }

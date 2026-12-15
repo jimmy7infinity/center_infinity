@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { CtaLink } from './CtaLink'
+import { ArrowLeftIcon, ArrowRightIcon, ExternalIcon, PlayIcon } from './icons'
 import { StatusLight } from './StatusLight'
 import { demoHref } from './projectLinks'
 import {
@@ -45,12 +46,22 @@ function ClientFace({ project }: { project: Project }) {
       </p>
       <div className="dossier__actions">
         {demo ? (
-          <CtaLink href={demo} external>
+          <CtaLink
+            href={demo}
+            external
+            iconPosition="leading"
+            icon={<PlayIcon className="ink-cta__icon" />}
+          >
             Try the demo, no signup
           </CtaLink>
         ) : null}
         {project.href ? (
-          <CtaLink href={project.href} external variant="quiet">
+          <CtaLink
+            href={project.href}
+            external
+            variant="quiet"
+            icon={<ExternalIcon className="ink-cta__icon" />}
+          >
             View project
           </CtaLink>
         ) : null}
@@ -137,6 +148,7 @@ function BuiltFace({
           disabled={leaf === 0 || reprinting}
           onClick={() => onLeaf(leaf - 1)}
         >
+          <ArrowLeftIcon className="ink-cta__icon" />
           Prev
         </button>
         <button
@@ -146,6 +158,7 @@ function BuiltFace({
           onClick={() => onLeaf(leaf + 1)}
         >
           Next
+          <ArrowRightIcon className="ink-cta__icon" />
         </button>
       </div>
     </div>
