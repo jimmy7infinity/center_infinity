@@ -62,12 +62,9 @@ export function PracticePage() {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button type="button" className="ink-cta" onClick={() => setBriefOpen(true)}>
             Start a brief
-            <ArrowIcon className="h-3.5 w-3.5" />
+            <ArrowIcon className="ink-cta__icon" />
           </button>
-          <a
-            href="mailto:hello@centerinfinity.com"
-            className="ink-link break-all font-mono text-[0.8125rem] text-regolith"
-          >
+          <a href="mailto:hello@centerinfinity.com" className="ink-mail">
             or hello@centerinfinity.com
           </a>
         </div>

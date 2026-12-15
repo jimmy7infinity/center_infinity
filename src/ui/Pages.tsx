@@ -3,11 +3,13 @@ import {
   ArrowIcon,
   GitHubIcon,
   InstagramIcon,
+  LinkedInIcon,
   SERVICE_ICONS,
   XIcon,
 } from './icons'
 import { BriefDialog } from './BriefDialog'
 import { ColorScreen } from './ColorScreen'
+import { CtaLink } from './CtaLink'
 import { Emitter } from './StatusLight'
 import { ProjectDossier } from './ProjectDossier'
 import {
@@ -16,12 +18,20 @@ import {
   type Project,
 } from '../content/projects'
 
-/** The scene is the cover; the copy stays for readers and search. */
+const LINKEDIN_URL = 'https://www.linkedin.com/in/jaimie-js/'
+
+/** Name, role, and the jump into the work. The scene stays behind the type. */
 export function CoverPage() {
   return (
-    <div className="sr-only">
-      <h1>Center Infinity</h1>
-      <p>A product studio. We design and ship full-stack products.</p>
+    <div className="ink-page__inner cover">
+      <div className="cover__copy">
+        <h1 className="cover__name">Jimmy Infinity</h1>
+        <p className="cover__tagline">
+          Product engineer building TypeScript, React, Next.js and AI products.
+          Open to roles.
+        </p>
+        <CtaLink href="#boost">See the work</CtaLink>
+      </div>
     </div>
   )
 }
@@ -115,15 +125,21 @@ export function ContactPage() {
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <button type="button" className="ink-cta" onClick={() => setBriefOpen(true)}>
           Start a brief
-          <ArrowIcon className="h-3.5 w-3.5" />
+          <ArrowIcon className="ink-cta__icon" />
         </button>
-        <a
-          href="mailto:hello@centerinfinity.com"
-          className="ink-link break-all font-mono text-[0.8125rem] text-regolith"
-        >
-          or hello@centerinfinity.com
+        <a href="mailto:hello@centerinfinity.com" className="ink-mail">
+          hello@centerinfinity.com
         </a>
       </div>
+
+      <nav className="cover__actions" aria-label="CV and LinkedIn">
+        <CtaLink href="/cv.pdf" variant="quiet">
+          CV
+        </CtaLink>
+        <CtaLink href={LINKEDIN_URL} external variant="quiet">
+          LinkedIn
+        </CtaLink>
+      </nav>
 
       <BriefDialog
         open={briefOpen}
@@ -136,6 +152,7 @@ export function ContactPage() {
 }
 
 const SOCIALS = [
+  { label: 'LinkedIn', href: LINKEDIN_URL, Icon: LinkedInIcon },
   { label: 'X', href: 'https://x.com/jimmy7infinity', Icon: XIcon },
   { label: 'GitHub', href: 'https://github.com/jimmy7infinity', Icon: GitHubIcon },
   {
@@ -149,10 +166,18 @@ const SOCIALS = [
 export function ContactFooter() {
   return (
     <footer className="ink-footer ink-label">
-      <span className="flex items-center gap-4">
+      <span className="ink-footer__identity">
         <span>
           <span className="hidden sm:inline">Center Infinity </span>
           <span className="text-regolith/60">by Jimmy Infinity</span>
+        </span>
+        <span className="ink-footer__links">
+          <CtaLink href="/cv.pdf" variant="quiet">
+            CV
+          </CtaLink>
+          <CtaLink href={LINKEDIN_URL} external variant="quiet">
+            LinkedIn
+          </CtaLink>
         </span>
         <span className="flex items-center gap-1">
           {SOCIALS.map(({ label, href, Icon }) => (
@@ -165,7 +190,7 @@ export function ContactFooter() {
               aria-label={label}
               title={label}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="ink-footer__icon" />
             </a>
           ))}
         </span>

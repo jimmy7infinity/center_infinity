@@ -113,6 +113,14 @@ export function GitHubIcon({ className }: IconProps) {
   )
 }
 
+export function LinkedInIcon({ className }: IconProps) {
+  return (
+    <svg {...BRAND} className={className}>
+      <path d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.25h4.52V24H.24V8.25zM8.34 8.25h4.33v2.14h.06c.6-1.14 2.08-2.34 4.28-2.34 4.58 0 5.42 3.01 5.42 6.93V24h-4.52v-7.86c0-1.87-.03-4.28-2.61-4.28-2.61 0-3.01 2.04-3.01 4.14V24H8.34V8.25z" />
+    </svg>
+  )
+}
+
 export function InstagramIcon({ className }: IconProps) {
   return (
     <svg

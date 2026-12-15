@@ -17,14 +17,14 @@ export function PageNav({
 
   return (
     <nav className="ink-pagenav ink-label pointer-events-auto" aria-label="Pages">
-      <span className="tabular-nums text-rim">
+      <span className="ink-pagenav__count tabular-nums text-rim">
         {String(index + 1).padStart(2, '0')}
         <span className="text-regolith"> / {String(BEAT_COUNT).padStart(2, '0')}</span>
       </span>
 
       <ol className="ink-pagenav__track">
         {titles.map((title, i) => (
-          <li key={title} className="flex-1">
+          <li key={title}>
             <button
               type="button"
               className="ink-pagenav__segment"
@@ -40,12 +40,12 @@ export function PageNav({
 
       <button
         type="button"
-        className="ink-link inline-flex items-center gap-2"
+        className="ink-pagenav__turn"
         onClick={() => goToPage(index + 1)}
       >
         {atEnd ? 'Cover' : 'Next'}
         <ArrowIcon
-          className={`h-3.5 w-3.5 ${atEnd ? '-rotate-90' : 'rotate-90'}`}
+          className={`ink-cta__icon ${atEnd ? '-rotate-90' : 'rotate-90'}`}
         />
       </button>
     </nav>

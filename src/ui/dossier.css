@@ -117,7 +117,7 @@
   border: 1px solid var(--color-rule);
   background: rgb(0 0 0 / 0.18);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ink-label-size);
   line-height: 1.55;
   color: var(--color-rim);
   white-space: pre;
@@ -145,6 +145,21 @@
   inset: 0;
   pointer-events: none;
   animation: ink-refresh 440ms step-end both;
+}
+
+.dossier__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.dossier__step {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--ink-tap);
+  min-height: var(--ink-tap);
 }
 
 .dossier__step:disabled {
