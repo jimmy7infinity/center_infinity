@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { BEATS, LAST_BEAT } from './beats'
+import { BEATS, LAST_BEAT, WORK_BEATS } from './beats'
 import { runRefresh } from './refresh'
+import { projectBySlug } from '../ui/projectLinks'
 
 /**
  * The display shows one page at a time. Turning a page is an e-ink refresh,
@@ -63,7 +64,7 @@ export function enterSite(onShown: () => void) {
   entering = true
   void runRefresh(() => {
     entered = true
-    setIndex(0)
+    setIndex(indexFromLocation())
     onShown()
   })
 }
@@ -210,9 +211,30 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 function pageForHash(id: string) {
-  if (id === 'top') return 0
+  if (id === 'top' || id === 'cover') return 0
   if (id === 'work') return BEATS.indexOf('work-1')
-  return BEATS.findIndex((beat) => beat === id)
+  const exact = BEATS.findIndex((beat) => beat === id)
+  if (exact >= 0) return exact
+  const slot = projectBySlug(id)
+  if (slot < 0) return -1
+  const beat = WORK_BEATS[slot]
+  if (beat === undefined) return -1
+  return BEATS.indexOf(beat)
+}
+
+function indexFromLocation() {
+  const id = window.location.hash.replace(/^#/, '')
+  if (!id) return 0
+  const index = pageForHash(decodeURIComponent(id))
+  return index < 0 ? 0 : index
+}
+
+function onHashChange() {
+  const id = window.location.hash.replace(/^#/, '')
+  if (!id) return
+  const index = pageForHash(decodeURIComponent(id))
+  if (index < 0) return
+  goToPage(index)
 }
 
 function onAnchorClick(event: MouseEvent) {
@@ -234,12 +256,14 @@ export function usePageInput(enabled: boolean) {
     window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('keydown', onKeyDown)
     document.addEventListener('click', onAnchorClick)
+    window.addEventListener('hashchange', onHashChange)
     return () => {
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('click', onAnchorClick)
+      window.removeEventListener('hashchange', onHashChange)
       window.clearTimeout(unlockTimer)
     }
   }, [enabled])

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowIcon } from './icons'
+import { ArrowRightIcon, MailIcon } from './icons'
 import { BriefDialog } from './BriefDialog'
 import { PracticeCardField } from './PracticeField'
 import { Emitter } from './StatusLight'
@@ -62,12 +62,10 @@ export function PracticePage() {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button type="button" className="ink-cta" onClick={() => setBriefOpen(true)}>
             Start a brief
-            <ArrowIcon className="h-3.5 w-3.5" />
+            <ArrowRightIcon className="ink-cta__icon" />
           </button>
-          <a
-            href="mailto:hello@centerinfinity.com"
-            className="ink-link break-all font-mono text-[0.8125rem] text-regolith"
-          >
+          <a href="mailto:hello@centerinfinity.com" className="ink-mail">
+            <MailIcon className="ink-cta__icon" />
             or hello@centerinfinity.com
           </a>
         </div>

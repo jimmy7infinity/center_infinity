@@ -88,7 +88,7 @@ export function StatusBar({ title }: { title: string }) {
             Score {String(lastScore).padStart(4, '0')}
           </span>
         ) : null}
-        <a href="#contact" className="ink-link inline-flex items-center gap-2.5">
+        <a href="#contact" className="ink-statuslink">
           <Emitter breathe />
           <span className="hidden sm:inline">Taking work</span>
         </a>

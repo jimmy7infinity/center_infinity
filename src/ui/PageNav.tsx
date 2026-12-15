@@ -1,4 +1,4 @@
-import { ArrowIcon } from './icons'
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon } from './icons'
 import { BEAT_COUNT, LAST_BEAT } from '../lib/beats'
 import { goToPage } from '../lib/pages'
 
@@ -14,17 +14,29 @@ export function PageNav({
   titles: readonly string[]
 }) {
   const atEnd = index === LAST_BEAT
+  const atStart = index === 0
 
   return (
     <nav className="ink-pagenav ink-label pointer-events-auto" aria-label="Pages">
-      <span className="tabular-nums text-rim">
+      <button
+        type="button"
+        className="ink-pagenav__turn ink-pagenav__prev"
+        onClick={() => goToPage(index - 1)}
+        disabled={atStart}
+        aria-label="Previous page"
+      >
+        <ArrowLeftIcon className="ink-cta__icon" />
+        <span className="ink-pagenav__turn-label">Prev</span>
+      </button>
+
+      <span className="ink-pagenav__count tabular-nums text-rim">
         {String(index + 1).padStart(2, '0')}
         <span className="text-regolith"> / {String(BEAT_COUNT).padStart(2, '0')}</span>
       </span>
 
       <ol className="ink-pagenav__track">
         {titles.map((title, i) => (
-          <li key={title} className="flex-1">
+          <li key={title}>
             <button
               type="button"
               className="ink-pagenav__segment"
@@ -40,13 +52,15 @@ export function PageNav({
 
       <button
         type="button"
-        className="ink-link inline-flex items-center gap-2"
+        className="ink-pagenav__turn"
         onClick={() => goToPage(index + 1)}
       >
         {atEnd ? 'Cover' : 'Next'}
-        <ArrowIcon
-          className={`h-3.5 w-3.5 ${atEnd ? '-rotate-90' : 'rotate-90'}`}
-        />
+        {atEnd ? (
+          <ArrowUpIcon className="ink-cta__icon" />
+        ) : (
+          <ArrowRightIcon className="ink-cta__icon" />
+        )}
       </button>
     </nav>
   )

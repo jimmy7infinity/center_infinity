@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowIcon } from './icons'
+import { CtaLink } from './CtaLink'
+import { ArrowLeftIcon, ArrowRightIcon, ExternalIcon, PlayIcon } from './icons'
 import { StatusLight } from './StatusLight'
+import { demoHref } from './projectLinks'
 import {
   TECHNICAL_LEAVES,
   technicalLeafLabel,
@@ -22,6 +24,7 @@ function prefersReducedMotion() {
 }
 
 function ClientFace({ project }: { project: Project }) {
+  const demo = demoHref(project)
   return (
     <>
       <p className="ink-label mt-4 normal-case tracking-[0.04em]">{project.role}</p>
@@ -31,7 +34,7 @@ function ClientFace({ project }: { project: Project }) {
           {project.highlights.map((highlight) => (
             <li
               key={highlight}
-              className="border-b border-rule py-2.5 text-[0.8125rem] text-rim"
+              className="border-b border-rule py-2.5 text-sm text-rim"
             >
               {highlight}
             </li>
@@ -41,17 +44,28 @@ function ClientFace({ project }: { project: Project }) {
       <p className="ink-label mt-5 normal-case tracking-[0.04em]">
         {project.stack.join('  ·  ')}
       </p>
-      {project.href && (
-        <a
-          href={project.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ink-link ink-label mt-6 inline-flex items-center gap-2.5 text-rim"
-        >
-          View project
-          <ArrowIcon className="h-3.5 w-3.5" />
-        </a>
-      )}
+      <div className="dossier__actions">
+        {demo ? (
+          <CtaLink
+            href={demo}
+            external
+            iconPosition="leading"
+            icon={<PlayIcon className="ink-cta__icon" />}
+          >
+            Try the demo, no signup
+          </CtaLink>
+        ) : null}
+        {project.href ? (
+          <CtaLink
+            href={project.href}
+            external
+            variant="quiet"
+            icon={<ExternalIcon className="ink-cta__icon" />}
+          >
+            View project
+          </CtaLink>
+        ) : null}
+      </div>
     </>
   )
 }
@@ -134,6 +148,7 @@ function BuiltFace({
           disabled={leaf === 0 || reprinting}
           onClick={() => onLeaf(leaf - 1)}
         >
+          <ArrowLeftIcon className="ink-cta__icon" />
           Prev
         </button>
         <button
@@ -143,6 +158,7 @@ function BuiltFace({
           onClick={() => onLeaf(leaf + 1)}
         >
           Next
+          <ArrowRightIcon className="ink-cta__icon" />
         </button>
       </div>
     </div>

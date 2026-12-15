@@ -29,6 +29,9 @@
     /* Thin bezel the panel sits recessed under. */
     --ink-bezel: clamp(12px, 1.4vw, 20px);
     --ink-gutter: calc(var(--ink-bezel) + clamp(1.25rem, 4.5vw, 3.5rem));
+    --ink-tap: 2.5rem;
+    --ink-label-size: 0.75rem;
+    --ink-body-size: 0.875rem;
     --ink-status-h: calc(var(--ink-bezel) + env(safe-area-inset-top) + 3.25rem);
     --ink-nav-h: calc(var(--ink-bezel) + env(safe-area-inset-bottom) + 3.5rem);
     --ink-footer-h: 3rem;
@@ -68,7 +71,7 @@
 
 @utility ink-label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ink-label-size);
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -105,7 +108,7 @@
 }
 
 @utility ink-body {
-  font-size: 0.875rem;
+  font-size: var(--ink-body-size);
   line-height: 1.65;
   color: var(--color-regolith);
   text-wrap: pretty;
@@ -176,8 +179,8 @@
 
 .aim-switch button {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: var(--ink-tap);
+  height: var(--ink-tap);
   place-items: center;
   padding: 0;
   border: 0;
@@ -204,7 +207,7 @@
 
 .ink-pagenav {
   bottom: 0;
-  gap: clamp(1rem, 3vw, 2rem);
+  gap: clamp(0.5rem, 2vw, 2rem);
   height: var(--ink-nav-h);
   padding-bottom: calc(var(--ink-bezel) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-rule);
@@ -230,18 +233,74 @@
 .ink-pagenav__track {
   display: flex;
   flex: 1;
-  gap: 4px;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: 0;
+  min-width: 0;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   list-style: none;
+  scrollbar-width: none;
+}
+
+.ink-pagenav__track::-webkit-scrollbar {
+  display: none;
 }
 
 .ink-pagenav__segment {
   display: flex;
   align-items: center;
-  width: 100%;
-  height: 2.75rem;
+  justify-content: center;
+  width: var(--ink-tap);
+  min-width: var(--ink-tap);
+  height: var(--ink-tap);
+  min-height: var(--ink-tap);
   cursor: pointer;
+}
+
+.ink-pagenav__turn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: var(--ink-tap);
+  min-height: var(--ink-tap);
+  padding-inline: 0.35rem;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.35em;
+}
+
+.ink-pagenav__turn:hover {
+  color: var(--color-rim);
+  text-decoration-color: currentColor;
+}
+
+.ink-pagenav__turn:focus-visible {
+  outline: 1px solid var(--color-rim);
+  outline-offset: 3px;
+}
+
+.ink-pagenav__turn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* One row. Dots stay 40px; on a phone they give way to prev / counter / next
+   so the bar stays a single strip and the page cannot scroll sideways. */
+@media (max-width: 719px) {
+  .ink-pagenav__track {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .ink-pagenav__prev {
+    display: none;
+  }
 }
 
 .ink-pagenav__segment span {
@@ -271,10 +330,12 @@
   inset-inline: 0;
   bottom: var(--ink-nav-h);
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   height: var(--ink-footer-h);
+  overflow: hidden;
   padding-inline: var(--ink-gutter);
   border-top: 1px solid var(--color-rule);
   background: var(--color-void);
@@ -285,11 +346,64 @@
   pointer-events: auto;
 }
 
+.ink-footer__identity {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ink-footer__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  html {
+    --ink-footer-h: 5.75rem;
+  }
+
+  .ink-footer {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+    overflow: visible;
+  }
+
+  .ink-footer__identity {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .ink-footer__name {
+    flex: 1 0 100%;
+    overflow: visible;
+    text-overflow: unset;
+  }
+}
+
+.ink-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ink-footer__icon {
+  width: 1rem;
+  height: 1rem;
+}
+
 .ink-footer__social {
   display: grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--ink-tap);
+  height: var(--ink-tap);
   color: var(--color-regolith);
 
   &:hover {
@@ -308,11 +422,14 @@
 
 /* A key on the device: a raised cap that sinks when pressed or chosen. */
 .ink-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ink-tap);
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--color-rule);
   background: var(--color-void);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--ink-label-size);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-regolith);
@@ -344,11 +461,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1.25rem;
+  min-height: var(--ink-tap);
+  padding: 0.65rem 1.15rem;
   border: 0;
   background: var(--color-rim);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--ink-label-size);
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -379,6 +497,114 @@
     outline: 1px solid var(--color-rim);
     outline-offset: 3px;
   }
+}
+
+.ink-cta--quiet {
+  background: transparent;
+  color: var(--color-rim);
+  box-shadow: none;
+  padding-inline: 0.85rem;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.35em;
+
+  &:hover {
+    background: transparent;
+    text-decoration-color: currentColor;
+  }
+
+  &:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.ink-cta__icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.ink-statuslink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: var(--ink-tap);
+  min-height: var(--ink-tap);
+  color: inherit;
+  cursor: pointer;
+}
+
+.ink-statuslink:hover {
+  color: var(--color-rim);
+}
+
+.ink-statuslink:focus-visible {
+  outline: 1px solid var(--color-rim);
+  outline-offset: 3px;
+}
+
+.ink-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--ink-tap);
+  font-family: var(--font-mono);
+  font-size: var(--ink-body-size);
+  color: var(--color-regolith);
+  overflow-wrap: anywhere;
+}
+
+.ink-mail:hover {
+  color: var(--color-rim);
+}
+
+.ink-mail:focus-visible {
+  outline: 1px solid var(--color-rim);
+  outline-offset: 3px;
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  margin-block: 0;
+}
+
+.cover__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  max-width: 38rem;
+  padding-bottom: 0.5rem;
+}
+
+.cover__name {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--color-rim);
+}
+
+.cover__tagline {
+  margin: 0;
+  max-width: 36rem;
+  font-size: var(--ink-body-size);
+  line-height: 1.45;
+  color: var(--color-glow);
+  text-wrap: pretty;
+}
+
+.cover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 1.5rem;
 }
 
 /* The brief: a sheet lifted off the panel. */
@@ -468,9 +694,11 @@
 }
 
 .ink-page__inner {
+  flex: 0 0 auto;
   width: 100%;
   max-width: 72rem;
-  margin: auto;
+  margin-inline: auto;
+  margin-block: auto;
   padding-block: clamp(1.75rem, 6vh, 4rem);
 }
 
@@ -571,7 +799,29 @@
 
 @media (min-width: 1024px) {
   .color-screen--docked {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    bottom: auto;
+    height: auto;
+    max-height: calc(100dvh - var(--ink-status-h) - var(--ink-nav-h));
+    background: transparent;
+  }
+
+  .color-screen--docked .color-screen__content {
+    height: auto;
+    min-height: 0;
+  }
+
+  .color-screen--docked .color-screen__shot {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - var(--ink-status-h) - var(--ink-nav-h));
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  .color-screen--docked .color-screen__gallery {
+    display: none;
   }
 }
 
@@ -590,6 +840,9 @@
 
 .color-screen--inline .color-screen__shot {
   max-height: none;
+  height: auto;
+  object-fit: contain;
+  object-position: center top;
 }
 
 @media (min-width: 1024px) {
@@ -1231,7 +1484,7 @@ a.print:focus-visible {
 .print__id {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: var(--ink-label-size);
   letter-spacing: 0.14em;
   color: #7a776f;
 }
@@ -1246,7 +1499,7 @@ a.print:focus-visible {
 }
 
 .print__line {
-  font-size: 0.8125rem;
+  font-size: var(--ink-body-size);
   line-height: 1.35;
   color: #5e5c56;
   text-wrap: pretty;
@@ -1259,7 +1512,7 @@ a.print:focus-visible {
   gap: 0.4rem;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: var(--ink-label-size);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #6e6b64;
