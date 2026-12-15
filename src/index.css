@@ -387,13 +387,6 @@
   }
 }
 
-.ink-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-}
-
 .ink-footer__icon {
   width: 1rem;
   height: 1rem;
@@ -597,6 +590,19 @@
   line-height: 1.45;
   color: var(--color-glow);
   text-wrap: pretty;
+}
+
+/* The lower crescent sits in the middle of a wide cover. Keep the line
+   in the left column so it does not run through the mark. */
+@media (min-width: 1100px) {
+  .cover__copy {
+    max-width: 26rem;
+    margin-bottom: 6vh;
+  }
+
+  .cover__tagline {
+    max-width: 22rem;
+  }
 }
 
 .cover__actions {
