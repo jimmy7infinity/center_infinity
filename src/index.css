@@ -558,13 +558,37 @@
 }
 
 .cover {
-  /* Hero lift on cover is solved from header→h1 space in shellKeyframes (<768px). */
   --cover-hero-fy-bias: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-height: 100%;
   margin-block: 0;
+}
+
+/* Pixel-tuned B/C pair lift on the cover beat (≤767px; DPR 3 phone emulation). */
+@media (max-width: 767px) and (min-width: 431px) {
+  .cover {
+    --cover-hero-fy-bias: 0.38;
+  }
+}
+
+@media (max-width: 430px) and (min-width: 391px) {
+  .cover {
+    --cover-hero-fy-bias: 0.38;
+  }
+}
+
+@media (max-width: 390px) and (min-width: 361px) {
+  .cover {
+    --cover-hero-fy-bias: 0.403;
+  }
+}
+
+@media (max-width: 360px) {
+  .cover {
+    --cover-hero-fy-bias: 0.362;
+  }
 }
 
 .cover__copy {
