@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { cameraBridge } from '../lib/cameraBridge'
 import { pageState } from '../lib/pages'
 import type { PlanetKind } from './lunarSurface'
 
@@ -80,170 +79,32 @@ function compositionUnit(z: number, aspect: number): number {
   return Math.min(viewHeight * aspect, viewHeight)
 }
 
-/** Below this width the cover lifts the hero cluster from measured DOM space. */
-const COVER_LAYOUT_BIAS_MAX_W = 767
+const COVER_MOBILE_BIAS_MAX_W = 767
 
-const pairMotions = [
-  () => SHELL_MOTIONS[1],
-  () => SHELL_MOTIONS[2],
-] as const
+let coverBiasCache = { readAt: 0, value: 0, w: 0, raw: '' }
 
-const layoutBiasCamera = new THREE.PerspectiveCamera()
-const layoutBiasLook = new THREE.Vector3()
-const layoutBiasWorld = new THREE.Vector3()
-const layoutBiasLift = new THREE.Vector3()
-
-/**
- * Lit crescent pixels hang below the analytic B/C envelope on touch viewports;
- * solved against a slightly higher model target (see playtest on DPR 3 phones).
- */
-const COVER_VISIBLE_CENTRE_LAG = 0.074
-
-let mobileCoverBias = 0
-let mobileCoverLayoutKey = ''
-let mobileCoverSolvedWithLiveCamera = false
-
-if (typeof window !== 'undefined') {
-  const bustCoverLayout = () => {
-    mobileCoverLayoutKey = ''
-    mobileCoverSolvedWithLiveCamera = false
-  }
-  window.addEventListener('resize', bustCoverLayout)
-  window.addEventListener('orientationchange', bustCoverLayout)
-  window.visualViewport?.addEventListener('resize', bustCoverLayout)
-  void document.fonts?.ready?.then(bustCoverLayout)
-}
-
-function viewportHeight(): number {
-  return window.visualViewport?.height ?? window.innerHeight
-}
-
-function applyLayoutProjectionCamera(aspect: number) {
-  layoutBiasCamera.aspect = aspect
-  if (cameraBridge.ready) {
-    layoutBiasCamera.fov = cameraBridge.fov
-    layoutBiasCamera.position.copy(cameraBridge.position)
-    layoutBiasLook.copy(cameraBridge.target)
-  } else {
-    layoutBiasCamera.fov = HERO_CAMERA.fov
-    layoutBiasCamera.position.set(
-      HERO_CAMERA.position[0],
-      HERO_CAMERA.position[1],
-      HERO_CAMERA.position[2],
-    )
-    layoutBiasLook.set(HERO_CAMERA.target[0], HERO_CAMERA.target[1], HERO_CAMERA.target[2])
-  }
-  layoutBiasCamera.lookAt(layoutBiasLook)
-  layoutBiasCamera.updateMatrixWorld()
-  layoutBiasCamera.updateProjectionMatrix()
-}
-
-function screenYFromWorld(world: THREE.Vector3, aspect: number, height: number): number {
-  applyLayoutProjectionCamera(aspect)
-  layoutBiasWorld.copy(world).project(layoutBiasCamera)
-  return (1 - layoutBiasWorld.y) * 0.5 * height
-}
-
-function shellScreenSpan(
-  motion: ShellMotion,
-  aspect: number,
-  height: number,
-  bias: number,
-): { top: number; bottom: number } {
-  const { fx, fy, z } = motion.pose
-  resolveFrame(fx, fy, z, aspect, layoutBiasWorld, bias)
-  const centerY = screenYFromWorld(layoutBiasWorld, aspect, height)
-  const radius = resolveShellRadius(motion, aspect)
-  layoutBiasLift.copy(layoutBiasWorld).add(new THREE.Vector3(0, radius, 0))
-  const topY = screenYFromWorld(layoutBiasLift, aspect, height)
-  const radiusY = Math.abs(centerY - topY)
-  return { top: centerY - radiusY, bottom: centerY + radiusY }
-}
-
-/** Envelope centre of the upper (B) and lower (C) hero shells in CSS pixels. */
-function modelPairCentreScreenY(aspect: number, height: number, bias: number): number {
-  const upper = shellScreenSpan(pairMotions[0](), aspect, height, bias)
-  const lower = shellScreenSpan(pairMotions[1](), aspect, height, bias)
-  return (upper.top + lower.bottom) / 2
-}
-
-function clusterTopScreenY(aspect: number, height: number, bias: number): number {
-  let top = Infinity
-  for (const motion of SHELL_MOTIONS) {
-    const span = shellScreenSpan(motion, aspect, height, bias)
-    top = Math.min(top, span.top)
-  }
-  return top
-}
-
-function solveModelPairBias(
-  aspect: number,
-  height: number,
-  targetY: number,
-  headerBottom: number,
-): number {
-  const topMargin = 8
-  let lo = 0
-  let hi = 0.48
-  for (let i = 0; i < 28; i++) {
-    const mid = (lo + hi) / 2
-    const centreY = modelPairCentreScreenY(aspect, height, mid)
-    if (centreY > targetY) lo = mid
-    else hi = mid
-  }
-
-  let bias = (lo + hi) / 2
-  for (let i = 0; i < 16; i++) {
-    const topY = clusterTopScreenY(aspect, height, bias)
-    if (topY >= headerBottom + topMargin) break
-    bias = Math.max(0, bias - 0.012)
-  }
-  return bias
-}
-
+/** `--cover-hero-fy-bias` on `.cover` (index.css); cover beat and ≤767px only. */
 function coverHeroFyBias(): number {
   if (pageState.index !== 0) return 0
   if (typeof window === 'undefined') return 0
   const w = window.innerWidth
-  if (w > COVER_LAYOUT_BIAS_MAX_W) return 0
+  if (w > COVER_MOBILE_BIAS_MAX_W) return 0
 
-  const h = viewportHeight()
-
-  const status = document.querySelector('.ink-statusbar')
-  const name = document.querySelector('.cover__name')
-  if (!status || !name) return mobileCoverBias
-
-  const headerBottom = status.getBoundingClientRect().bottom
-  const nameTop = name.getBoundingClientRect().top
-  if (nameTop <= headerBottom + 48) return mobileCoverBias
-
-  const targetY = (headerBottom + nameTop) / 2
-  const slot = nameTop - headerBottom
-  const modelTargetY = targetY - slot * COVER_VISIBLE_CENTRE_LAG
-  const layoutKey = `${w}:${h}:${headerBottom.toFixed(1)}:${nameTop.toFixed(1)}`
-  const needsSolve =
-    layoutKey !== mobileCoverLayoutKey ||
-    (cameraBridge.ready && !mobileCoverSolvedWithLiveCamera)
-
-  if (!cameraBridge.ready) return mobileCoverBias
-
-  if (needsSolve) {
-    mobileCoverLayoutKey = layoutKey
-    mobileCoverSolvedWithLiveCamera = true
-    const aspect = w / h
-    mobileCoverBias = solveModelPairBias(aspect, h, modelTargetY, headerBottom)
-    const cover = document.querySelector('.cover')
-    if (cover instanceof HTMLElement) {
-      const modelCentre = modelPairCentreScreenY(aspect, h, mobileCoverBias)
-      const visibleEstimate = modelCentre + slot * COVER_VISIBLE_CENTRE_LAG
-      cover.dataset.heroFyBias = mobileCoverBias.toFixed(4)
-      cover.dataset.heroCentreDelta = (
-        Math.round((visibleEstimate - targetY) * 10) / 10
-      ).toString()
-    }
+  const cover = document.querySelector('.cover')
+  if (!cover) return 0
+  const raw = getComputedStyle(cover).getPropertyValue('--cover-hero-fy-bias').trim()
+  const now = performance.now()
+  if (
+    now - coverBiasCache.readAt < 200 &&
+    coverBiasCache.w === w &&
+    coverBiasCache.raw === raw
+  ) {
+    return coverBiasCache.value
   }
 
-  return mobileCoverBias
+  const value = Number.parseFloat(raw) || 0
+  coverBiasCache = { readAt: now, value, w, raw }
+  return value
 }
 
 /**
