@@ -30,6 +30,19 @@ type Rgb = readonly [number, number, number]
 
 const colourCache = new WeakMap<Element, Rgb>()
 
+/** Hidden dossier faces and off-screen pages still lay out; skip their housings. */
+function shouldPaintEmitter(el: HTMLElement) {
+  let node: HTMLElement | null = el.parentElement
+  while (node) {
+    if (node.hidden) return false
+    if (node.getAttribute('aria-hidden') === 'true') return false
+    const style = getComputedStyle(node)
+    if (style.display === 'none' || style.visibility === 'hidden') return false
+    node = node.parentElement
+  }
+  return true
+}
+
 function parseColour(value: string): Rgb | null {
   const hex = value.trim().match(/^#([0-9a-f]{6})$/i)
   if (hex) {
@@ -140,6 +153,7 @@ export function EmitterLight() {
 
       for (const el of document.querySelectorAll<HTMLElement>('.emitter')) {
         if (el.classList.contains('emitter--off')) continue
+        if (!shouldPaintEmitter(el)) continue
         const rect = el.getBoundingClientRect()
         // Elements on hidden pages have no box.
         if (rect.width === 0) continue
