@@ -28,7 +28,7 @@ export function CoverPage() {
   return (
     <div className="ink-page__inner cover">
       <div className="cover__copy">
-        <h1 className="cover__name">Jimmy Infinity</h1>
+        <h1 className="cover__name">jimmyinfinity</h1>
         <p className="cover__tagline">
           Product engineer building TypeScript, React, Next.js and AI products.
           Open to roles.
