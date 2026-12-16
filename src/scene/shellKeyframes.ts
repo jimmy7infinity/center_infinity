@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { pageState } from '../lib/pages'
 import type { PlanetKind } from './lunarSurface'
 
 const DEG = Math.PI / 180
@@ -78,6 +79,21 @@ function compositionUnit(z: number, aspect: number): number {
   return Math.min(viewHeight * aspect, viewHeight)
 }
 
+let coverBiasCache = { readAt: 0, value: 0 }
+
+/** `--cover-hero-fy-bias` on `.cover` (see index.css); only on the cover beat. */
+function coverHeroFyBias(): number {
+  if (pageState.index !== 0) return 0
+  const now = performance.now()
+  if (now - coverBiasCache.readAt < 200) return coverBiasCache.value
+  const cover = document.querySelector('.cover')
+  if (!cover) return 0
+  const raw = getComputedStyle(cover).getPropertyValue('--cover-hero-fy-bias').trim()
+  const value = Number.parseFloat(raw) || 0
+  coverBiasCache = { readAt: now, value }
+  return value
+}
+
 /**
  * Portrait keeps the cluster vertically centred (no extra lift) so fx/fy/z and
  * diameters match the desktop authoring — only the composition unit shrinks to
@@ -91,7 +107,8 @@ function resolveFrame(
   out: THREE.Vector3,
 ): THREE.Vector3 {
   const unit = compositionUnit(z, aspect)
-  return out.set((fx - 0.5) * unit, (0.5 - fy) * unit, z)
+  const fyBias = coverHeroFyBias()
+  return out.set((fx - 0.5) * unit, (0.5 - (fy - fyBias)) * unit, z)
 }
 
 export function resolveShellRadius(
