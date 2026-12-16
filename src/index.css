@@ -558,19 +558,13 @@
 }
 
 .cover {
+  /* Hero lift on cover is solved from header→h1 space in shellKeyframes (<768px). */
   --cover-hero-fy-bias: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-height: 100%;
   margin-block: 0;
-}
-
-/* Lift the hero crescents on narrow phones; bias is read on the cover beat only. */
-@media (max-width: 480px) {
-  .cover {
-    --cover-hero-fy-bias: 0.14;
-  }
 }
 
 .cover__copy {
