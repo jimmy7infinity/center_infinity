@@ -57,6 +57,7 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
+  '.pdf': 'application/pdf',
 }
 
 function sendJson(res, status, body) {
@@ -221,12 +222,16 @@ async function serveStatic(req, res) {
   }
 
   const hashed = file.includes(`${sep}assets${sep}`)
-  res.writeHead(200, {
-    'Content-Type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
+  const type = MIME[extname(file).toLowerCase()] ?? 'application/octet-stream'
+  const headers = {
+    'Content-Type': type,
     'Content-Length': info.size,
     'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache',
     'X-Content-Type-Options': 'nosniff',
-  })
+  }
+  // Open PDFs in the tab. A link with the download attribute still saves the file.
+  if (type === 'application/pdf') headers['Content-Disposition'] = 'inline'
+  res.writeHead(200, headers)
   if (req.method === 'HEAD') {
     res.end()
     return

@@ -188,16 +188,6 @@ export function ContactFooter() {
           <span className="hidden sm:inline">Center Infinity </span>
           <span className="text-regolith/60">by Jimmy Infinity</span>
         </span>
-        <span className="ink-footer__links">
-          <CtaLink
-            href="/cv.pdf"
-            variant="quiet"
-            iconPosition="leading"
-            icon={<FileIcon className="ink-cta__icon" />}
-          >
-            CV
-          </CtaLink>
-        </span>
         <span className="flex items-center gap-1">
           {SOCIALS.map(({ label, href, Icon }) => (
             <a

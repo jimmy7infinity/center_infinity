@@ -122,15 +122,15 @@ const catalog: Project[] = [
   {
     index: '04',
     name: 'LookingLocal',
-    tagline: 'Koh Phangan, at an easier pace',
+    tagline: 'Local stays',
     description:
-      'A guide that points visitors at local stays, food, and experiences, so the island is used, not extracted. Built as a real listing surface, not a brochure, with the operator tools sitting behind the pretty front.',
+      'Book local stays on Koh Phangan directly with hosts. Built to grow into an everything app for travellers.',
     audience: 'Travellers who want the island, and hosts who live there.',
     role: 'Solo: product and platform',
     highlights: [
-      'Stays, food, experiences',
+      'Local stays',
+      'Book direct with hosts',
       'Operator tools behind the guide',
-      'Island-first, not extractive',
     ],
     categories: ['Marketplace', 'Local'],
     stack: ['Next.js', 'FastAPI', 'MongoDB', 'Stripe', 'Cloudinary'],
